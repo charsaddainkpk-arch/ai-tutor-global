@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Study Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+:root{--bg:#0a0a14;--surface:#13131f;--card:#1a1a2e;--border:#2a2a45;--accent:#7c6df0;--accent2:#a78bfa;--accent3:#38bdf8;--text:#e8e8f0;--muted:#888aaa;--success:#34d399;--warning:#fbbf24;--danger:#f87171;--teal:#2dd4bf;--radius:14px;--nav-h:64px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:var(--nav-h);font-size:15px;}
+body.urdu{font-family:'Noto Nastaliq Urdu',serif;direction:rtl;text-align:right;}
+.header{background:linear-gradient(135deg,#1a1040 0%,#0f1a35 100%);padding:16px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+.header-title{display:flex;align-items:center;gap:10px;}
+.header-title .logo{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent3));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.header-title h1{font-size:16px;font-weight:700;color:var(--text);}
+.header-title p{font-size:11px;color:var(--muted);}
+.header-btns{display:flex;gap:8px;}
+.lang-toggle{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;font-family:inherit;}
+.page{display:none;padding:16px;animation:fadeIn 0.2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100;overflow-x:auto;}
+.nav-item{flex:1;min-width:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:8px 4px;color:var(--muted);transition:color 0.2s;border:none;background:none;font-family:inherit;}
+.nav-item.active{color:var(--accent2);}
+.nav-item .icon{font-size:20px;}
+.nav-item .label{font-size:9px;font-weight:500;white-space:nowrap;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+.card-title{font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+select,input,textarea{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;margin-bottom:10px;outline:none;transition:border-color 0.2s;}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);}
+textarea{resize:vertical;min-height:90px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#5b4fd4);color:#fff;width:100%;}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.btn-success{background:var(--success);color:#000;}
+.btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+
+/* CHAT */
+.chat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-height:200px;max-height:52vh;overflow-y:auto;margin-bottom:12px;}
+.msg{margin-bottom:16px;animation:fadeIn 0.3s ease;}
+.msg-user-wrap{display:flex;justify-content:flex-end;margin-bottom:4px;}
+.msg-user{background:linear-gradient(135deg,var(--accent),#5b4fd4);color:#fff;padding:10px 14px;border-radius:18px 18px 4px 18px;max-width:85%;font-size:14px;line-height:1.5;}
+.msg-ai-wrap{display:flex;gap:8px;align-items:flex-start;}
+.ai-avatar{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--accent3));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.msg-ai{background:var(--card);border:1px solid var(--border);padding:12px 14px;border-radius:4px 18px 18px 18px;max-width:90%;font-size:14px;line-height:1.7;position:relative;}
+.msg-ai h1,.msg-ai h2,.msg-ai h3{color:var(--accent2);margin:10px 0 6px;font-size:15px;}
+.msg-ai p{margin-bottom:8px;}
+.msg-ai ul,.msg-ai ol{padding-left:18px;margin-bottom:8px;}
+.msg-ai li{margin-bottom:4px;}
+.msg-ai code{background:var(--bg);padding:2px 6px;border-radius:4px;font-size:12px;color:var(--accent3);}
+.msg-ai pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto;margin:8px 0;position:relative;}
+.msg-ai pre .copy-code{position:absolute;top:6px;right:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;}
+.msg-ai strong{color:var(--accent2);}
+.msg-ai blockquote{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted);}
+.msg-ai table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;}
+.msg-ai th{background:var(--accent);color:#fff;padding:8px;text-align:left;}
+.msg-ai td{padding:7px 8px;border-bottom:1px solid var(--border);}
+.msg-ai tr:nth-child(even) td{background:rgba(255,255,255,0.03);}
+.msg-actions{display:flex;gap:6px;margin-top:8px;}
+.msg-action-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;}
+.msg-action-btn:hover{color:var(--text);border-color:var(--accent);}
+.typing-dots{display:flex;gap:4px;padding:12px 14px;}
+.typing-dots span{width:8px;height:8px;background:var(--muted);border-radius:50%;animation:dot 1.2s infinite;}
+.typing-dots span:nth-child(2){animation-delay:0.2s;}
+.typing-dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes dot{0%,80%,100%{transform:scale(0.7);opacity:0.5}40%{transform:scale(1);opacity:1}}
+
+/* CHAT INPUT BAR */
+.chat-input-bar{display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px;}
+.chat-input-bar textarea{margin:0;background:none;border:none;flex:1;min-height:36px;max-height:120px;resize:none;padding:6px 4px;}
+.chat-input-bar textarea:focus{border:none;}
+.input-btn{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px;border-radius:8px;transition:color 0.2s;}
+.input-btn:hover{color:var(--accent2);}
+.send-btn{background:linear-gradient(135deg,var(--accent),#5b4fd4);border:none;color:#fff;width:36px;height:36px;border-radius:10px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.img-preview{display:flex;align-items:center;gap:8px;padding:6px;background:var(--card);border-radius:8px;margin-bottom:8px;}
+.img-preview img{width:50px;height:50px;object-fit:cover;border-radius:6px;}
+.img-preview button{background:var(--danger);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+.chip{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:all 0.2s;font-family:inherit;}
+.chip:hover,.chip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* LOADING */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{text-align:center;color:var(--muted);padding:20px;display:flex;align-items:center;justify-content:center;gap:10px;}
+
+/* QUIZ */
+.quiz-option{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:10px;font-size:14px;cursor:pointer;margin-bottom:8px;text-align:left;font-family:inherit;transition:all 0.2s;}
+.quiz-option:hover{border-color:var(--accent);}
+.quiz-option.correct{background:rgba(52,211,153,0.15);border-color:var(--success);color:var(--success);}
+.quiz-option.wrong{background:rgba(248,113,113,0.15);border-color:var(--danger);color:var(--danger);}
+.progress-bar{background:var(--border);border-radius:20px;height:6px;margin:10px 0;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));border-radius:20px;transition:width 0.4s;}
+
+/* FLASHCARD */
+.flashcard{background:linear-gradient(135deg,var(--card),#1e1e3a);border:1px solid var(--border);border-radius:18px;padding:30px 20px;min-height:180px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;line-height:1.6;transition:transform 0.3s;position:relative;}
+.flashcard:active{transform:scale(0.97);}
+.flashcard .fc-hint{position:absolute;bottom:10px;font-size:11px;color:var(--muted);}
+
+/* PLAN */
+.plan-day{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.plan-day.done{opacity:0.5;text-decoration:line-through;}
+.plan-day input[type=checkbox]{width:18px;height:18px;flex-shrink:0;}
+.countdown{display:flex;gap:10px;justify-content:center;margin:14px 0;}
+.countdown-block{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center;flex:1;}
+.countdown-num{font-size:24px;font-weight:700;color:var(--accent2);}
+.countdown-label{font-size:10px;color:var(--muted);}
+.grade-badge{font-size:48px;font-weight:700;text-align:center;margin:20px 0 10px;}
+.section-title{font-size:18px;font-weight:700;margin-bottom:14px;background:linear-gradient(135deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+/* SVG DIAGRAM */
+.svg-container{background:#fff;border-radius:var(--radius);padding:10px;margin-top:12px;overflow:auto;max-height:400px;}
+.svg-container svg{width:100%;height:auto;}
+.svg-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+
+/* CASUAL CHAT - teal theme */
+.casual-msg-user{background:linear-gradient(135deg,#0d9488,#0891b2);color:#fff;padding:10px 14px;border-radius:18px 18px 4px 18px;max-width:85%;font-size:14px;line-height:1.5;}
+.casual-ai{background:#0d1f20;border:1px solid #134e4a;padding:12px 14px;border-radius:4px 18px 18px 18px;max-width:90%;font-size:14px;line-height:1.7;}
+.casual-avatar{width:30px;height:30px;background:linear-gradient(135deg,var(--teal),#0891b2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+
+/* IMG RESULT */
+.img-result{width:100%;border-radius:var(--radius);margin-top:12px;border:1px solid var(--border);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">
+    <div class="logo">🎓</div>
+    <div>
+      <h1 id="app-title">AI Study Assistant</h1>
+      <p id="app-sub">Pakistan Board Syllabus</p>
+    </div>
+  </div>
+  <div class="header-btns">
+    <button class="lang-toggle" onclick="toggleLang()" id="lang-btn">اردو</button>
+  </div>
+</div>
+
+<!-- PAGE 1: CHAT -->
+<div class="page active" id="page-chat">
+  <p class="section-title">📚 Syllabus Chatbot</p>
+  <div class="card">
+    <div class="card-title">⚙️ Select Your Class</div>
+    <select id="chat-board">
+      <optgroup label="🇵🇰 Pakistan Boards">
+        <option>KPK Board</option>
+        <option>Punjab Board</option>
+        <option>Sindh Board</option>
+        <option>Federal Board</option>
+        <option>Balochistan Board</option>
+        <option>AJK Board</option>
+      </optgroup>
+      <optgroup label="🎓 University Level Pakistan">
+        <option>University of Peshawar</option>
+        <option>University of Punjab</option>
+        <option>Karachi University</option>
+        <option>COMSATS University</option>
+        <option>NUST University</option>
+        <option>Quaid-i-Azam University</option>
+        <option>General University Level</option>
+      </optgroup>
+      <optgroup label="🌍 International Boards">
+        <option>Cambridge IGCSE / O Level</option>
+        <option>Cambridge A Level</option>
+        <option>IB (International Baccalaureate)</option>
+        <option>Edexcel</option>
+        <option>AQA (UK)</option>
+        <option>OCR (UK)</option>
+        <option>CBSE (India)</option>
+        <option>ICSE (India)</option>
+        <option>Common Core (USA)</option>
+        <option>SAT / ACT (USA)</option>
+        <option>Australian Curriculum</option>
+        <option>Canadian Curriculum</option>
+      </optgroup>
+      <optgroup label="🎓 International University">
+        <option>General University Level</option>
+        <option>Undergraduate Level</option>
+        <option>Masters Level</option>
+        <option>PhD Level</option>
+      </optgroup>
+    </select>
+    <select id="chat-class">
+      <optgroup label="📚 School Level">
+        <option>Class 1-5 (Primary)</option>
+        <option>Class 6-8 (Middle)</option>
+        <option>Class 9</option>
+        <option>Class 10 (Matric)</option>
+        <option>FSc Part 1 / Class 11</option>
+        <option>FSc Part 2 / Class 12</option>
+        <option>O Level</option>
+        <option>A Level</option>
+      </optgroup>
+      <optgroup label="🎓 University Level">
+        <option>1st Year University</option>
+        <option>2nd Year University</option>
+        <option>3rd Year University</option>
+        <option>4th Year University</option>
+        <option>Masters / MS</option>
+        <option>PhD</option>
+      </optgroup>
+    </select>
+    <select id="chat-subject">
+      <optgroup label="📚 School Subjects">
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+        <option>Mathematics</option>
+        <option>English</option>
+        <option>Urdu</option>
+        <option>Islamiat</option>
+        <option>Pakistan Studies</option>
+        <option>Computer Science</option>
+        <option>General Science</option>
+      </optgroup>
+      <optgroup label="🎓 University Subjects">
+        <option>Calculus</option>
+        <option>Linear Algebra</option>
+        <option>Statistics</option>
+        <option>Organic Chemistry</option>
+        <option>Quantum Physics</option>
+        <option>Microbiology</option>
+        <option>Economics</option>
+        <option>Accounting</option>
+        <option>Business Studies</option>
+        <option>Psychology</option>
+        <option>Sociology</option>
+        <option>Political Science</option>
+        <option>Data Structures</option>
+        <option>Algorithms</option>
+        <option>Artificial Intelligence</option>
+        <option>Database Systems</option>
+        <option>Software Engineering</option>
+        <option>Networking</option>
+        <option>Engineering Mathematics</option>
+        <option>Thermodynamics</option>
+        <option>Electronics</option>
+      </optgroup>
+      <optgroup label="🌍 International">
+        <option>History</option>
+        <option>Geography</option>
+        <option>Literature</option>
+        <option>French</option>
+        <option>Arabic</option>
+        <option>Art & Design</option>
+      </optgroup>
+    </select>
+  </div>
+  <div class="chat-box" id="chat-box">
+    <div class="msg">
+      <div class="msg-ai-wrap">
+        <div class="ai-avatar">🎓</div>
+        <div class="msg-ai">👋 Hello! I'm your AI Study Assistant powered by Llama 3.3. Select your board, class, and subject above, then ask me anything!</div>
+      </div>
+    </div>
+  </div>
+  <div id="chat-img-preview" style="display:none;" class="img-preview">
+    <img id="chat-img-thumb" src="" alt="preview">
+    <span id="chat-img-name" style="font-size:12px;color:var(--muted);flex:1;"></span>
+    <button onclick="removeImg()">✕</button>
+  </div>
+  <div class="chat-input-bar">
+    <button class="input-btn" onclick="document.getElementById('gallery-input').click()" title="Gallery">🖼️</button>
+    <button class="input-btn" onclick="document.getElementById('camera-input').click()" title="Camera">📷</button>
+    <button class="input-btn" onclick="startVoice()" id="voice-btn" title="Voice">🎤</button>
+    <textarea id="chat-input" placeholder="Ask any question..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+    <button class="send-btn" onclick="sendChat()">➤</button>
+  </div>
+  <input type="file" id="gallery-input" accept="image/*" style="display:none" onchange="handleImg(this)">
+  <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleImg(this)">
+</div>
+
+<!-- PAGE 2: PAST PAPERS -->
+<div class="page" id="page-papers">
+  <p class="section-title">📝 Past Papers Solver</p>
+  <div class="card">
+    <div class="card-title">⚙️ Select Board & Subject</div>
+    <select id="pp-board">
+      <optgroup label="🇵🇰 Pakistan Boards">
+        <option>KPK Board</option>
+        <option>Punjab Board</option>
+        <option>Sindh Board</option>
+        <option>Federal Board</option>
+        <option>Balochistan Board</option>
+        <option>AJK Board</option>
+      </optgroup>
+      <optgroup label="🎓 University Level Pakistan">
+        <option>General University Level</option>
+        <option>NUST University</option>
+        <option>COMSATS University</option>
+        <option>University of Punjab</option>
+      </optgroup>
+      <optgroup label="🌍 International Boards">
+        <option>Cambridge IGCSE / O Level</option>
+        <option>Cambridge A Level</option>
+        <option>IB (International Baccalaureate)</option>
+        <option>Edexcel</option>
+        <option>AQA (UK)</option>
+        <option>CBSE (India)</option>
+        <option>Common Core (USA)</option>
+        <option>SAT / ACT (USA)</option>
+      </optgroup>
+    </select>
+    <select id="pp-class">
+      <optgroup label="📚 School Level">
+        <option>Class 9</option>
+        <option>Class 10 (Matric)</option>
+        <option>FSc Part 1 / Class 11</option>
+        <option>FSc Part 2 / Class 12</option>
+        <option>O Level</option>
+        <option>A Level</option>
+      </optgroup>
+      <optgroup label="🎓 University Level">
+        <option>1st Year University</option>
+        <option>2nd Year University</option>
+        <option>3rd Year University</option>
+        <option>4th Year University</option>
+        <option>Masters / MS</option>
+        <option>PhD</option>
+      </optgroup>
+    </select>
+    <select id="pp-subject">
+      <optgroup label="📚 School Subjects">
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+        <option>Mathematics</option>
+        <option>English</option>
+        <option>Urdu</option>
+        <option>Islamiat</option>
+        <option>Pakistan Studies</option>
+        <option>Computer Science</option>
+        <option>General Science</option>
+      </optgroup>
+      <optgroup label="🎓 University Subjects">
+        <option>Calculus</option>
+        <option>Linear Algebra</option>
+        <option>Statistics</option>
+        <option>Organic Chemistry</option>
+        <option>Quantum Physics</option>
+        <option>Economics</option>
+        <option>Accounting</option>
+        <option>Psychology</option>
+        <option>Data Structures</option>
+        <option>Algorithms</option>
+        <option>Artificial Intelligence</option>
+        <option>Software Engineering</option>
+        <option>Engineering Mathematics</option>
+        <option>Thermodynamics</option>
+        <option>Electronics</option>
+      </optgroup>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-title">❓ Enter Question</div>
+    <textarea id="pp-question" placeholder="Type your past paper question here..."></textarea>
+    <button class="btn btn-primary" onclick="solvePaper()">🔍 Solve Question</button>
+  </div>
+  <div id="pp-result"></div>
+</div>
+
+<!-- PAGE 3: QUIZ -->
+<div class="page" id="page-quiz">
+  <p class="section-title">🧠 Quiz Generator</p>
+  <div id="quiz-setup">
+    <div class="card">
+      <div class="card-title">📖 Quiz Topic</div>
+      <input type="text" id="quiz-topic" placeholder="e.g. Photosynthesis, Newton's Laws">
+      <select id="quiz-difficulty"><option value="easy">Easy (Class 9-10)</option><option value="medium" selected>Medium (FSc)</option><option value="hard">Hard (Advanced)</option></select>
+      <button class="btn btn-primary" onclick="generateQuiz()">🎯 Generate Quiz</button>
+    </div>
+  </div>
+  <div id="quiz-area" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span id="quiz-counter" style="font-size:13px;color:var(--muted)"></span>
+        <span id="quiz-timer" style="font-size:16px;font-weight:700;color:var(--warning)"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="quiz-progress"></div></div>
+      <p id="quiz-question" style="font-size:15px;font-weight:600;margin:14px 0;line-height:1.5;"></p>
+      <div id="quiz-options"></div>
+    </div>
+  </div>
+  <div id="quiz-result" style="display:none">
+    <div class="card" style="text-align:center">
+      <div class="grade-badge" id="quiz-grade-emoji"></div>
+      <div style="font-size:22px;font-weight:700;" id="quiz-score-text"></div>
+      <div style="color:var(--muted);margin:8px 0 16px;" id="quiz-grade-label"></div>
+      <button class="btn btn-primary" onclick="resetQuiz()">🔄 Try Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: PLANNER -->
+<div class="page" id="page-planner">
+  <p class="section-title">📅 Study Planner</p>
+  <div id="planner-setup">
+    <div class="card">
+      <div class="card-title">📋 Exam Details</div>
+      <input type="text" id="exam-name" placeholder="Exam name e.g. Matric Annual Exam 2025">
+      <input type="date" id="exam-date">
+      <div class="card-title" style="margin-top:6px;">📚 Your Subjects</div>
+      <div id="subjects-list" style="margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="new-subject" placeholder="Add subject..." style="margin:0;flex:1;">
+        <button class="btn btn-sm" onclick="addSubject()" style="white-space:nowrap;">+ Add</button>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="generatePlan()">📅 Generate Study Plan</button>
+    </div>
+  </div>
+  <div id="planner-result" style="display:none">
+    <div class="countdown">
+      <div class="countdown-block"><div class="countdown-num" id="cd-days">0</div><div class="countdown-label">Days</div></div>
+      <div class="countdown-block"><div class="countdown-num" id="cd-hours">0</div><div class="countdown-label">Hours</div></div>
+      <div class="countdown-block"><div class="countdown-num" id="cd-mins">0</div><div class="countdown-label">Mins</div></div>
+      <div class="countdown-block"><div class="countdown-num" id="cd-secs">0</div><div class="countdown-label">Secs</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Progress</div>
+      <div class="progress-bar"><div class="progress-fill" id="plan-progress-bar" style="width:0%"></div></div>
+      <p id="plan-progress-text" style="font-size:12px;color:var(--muted);margin-top:6px;"></p>
+    </div>
+    <div id="plan-days-list"></div>
+    <button class="btn btn-sm" onclick="resetPlanner()" style="width:100%;margin-top:8px;">🔄 New Plan</button>
+  </div>
+</div>
+
+<!-- PAGE 5: IMAGE GENERATOR -->
+<div class="page" id="page-image">
+  <p class="section-title">🎨 AI Image Generator</p>
+  <div class="card" style="background:rgba(124,109,240,0.1);border-color:var(--accent);">
+    <div class="card-title">🔑 Hugging Face API Key</div>
+    <input type="text" id="hf-token" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxx" style="margin-bottom:6px;">
+    <p style="font-size:11px;color:var(--muted);">Get free key at huggingface.co → Settings → Access Tokens</p>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ Quick Topics</div>
+    <div class="chips">
+      <button class="chip" onclick="setImgPrompt('detailed educational diagram of human body systems with all organs clearly labeled, medical illustration style, white background, high quality')">🫀 Human Body</button>
+      <button class="chip" onclick="setImgPrompt('detailed plant cell diagram with all parts labeled including nucleus chloroplast mitochondria cell wall, educational textbook illustration, white background')">🌱 Plant Cell</button>
+      <button class="chip" onclick="setImgPrompt('animal cell diagram with all organelles labeled including nucleus mitochondria ribosomes golgi apparatus, colorful educational illustration')">🔬 Animal Cell</button>
+      <button class="chip" onclick="setImgPrompt('human heart cross section diagram showing four chambers left right ventricle atrium with blood flow arrows labeled, medical illustration')">❤️ Human Heart</button>
+      <button class="chip" onclick="setImgPrompt('solar system diagram showing all 8 planets in order from sun with labels Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune, space educational illustration')">🌍 Solar System</button>
+      <button class="chip" onclick="setImgPrompt('DNA double helix structure diagram with base pairs adenine thymine guanine cytosine labeled, molecular biology educational illustration')">🧬 DNA</button>
+      <button class="chip" onclick="setImgPrompt('water cycle diagram showing evaporation condensation precipitation collection with arrows and labels, educational geography illustration, blue color theme')">💧 Water Cycle</button>
+      <button class="chip" onclick="setImgPrompt('photosynthesis process diagram showing sunlight water CO2 glucose oxygen in a leaf cross section with labeled arrows, biology educational illustration')">☀️ Photosynthesis</button>
+      <button class="chip" onclick="setImgPrompt('human digestive system diagram showing mouth esophagus stomach small intestine large intestine with labels, medical educational illustration')">🫁 Digestive System</button>
+      <button class="chip" onclick="setImgPrompt('human eye cross section diagram with all parts labeled cornea iris lens retina optic nerve, medical illustration style')">👁️ Human Eye</button>
+      <button class="chip" onclick="setImgPrompt('volcano cross section diagram showing magma chamber lava flow crater ash cloud layers of earth, geology educational illustration')">🌋 Volcano</button>
+      <button class="chip" onclick="setImgPrompt('human brain diagram showing cerebrum cerebellum brain stem frontal lobe parietal lobe temporal lobe with labels, medical illustration')">🧠 Brain</button>
+      <button class="chip" onclick="setImgPrompt('electric circuit diagram showing battery resistor bulb switch connected with wires, physics educational diagram, clear labels')">⚡ Circuit</button>
+      <button class="chip" onclick="setImgPrompt('periodic table of elements showing all 118 elements with symbols atomic numbers groups periods, chemistry educational poster')">⚗️ Periodic Table</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🖊️ Describe Your Image</div>
+    <textarea id="img-prompt" placeholder="Describe what you want to generate e.g. A detailed labeled diagram of human heart showing all four chambers with blood flow direction and valve names, medical illustration style, white background, high quality..."></textarea>
+    <select id="img-style" style="margin-bottom:10px;">
+      <option value="educational diagram, labeled, white background, textbook illustration style, high quality, detailed">📊 Educational Diagram</option>
+      <option value="realistic photograph style, high quality, detailed, professional">📸 Realistic</option>
+      <option value="hand drawn sketch style, pencil drawing, educational, labeled">✏️ Hand Drawn</option>
+      <option value="3D render style, colorful, detailed, educational">🎨 3D Style</option>
+      <option value="minimalist flat design, clean, colorful, labeled, educational">🎯 Minimalist</option>
+    </select>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+      <label style="font-size:13px;color:var(--muted);white-space:nowrap;">Quality (1-8):</label>
+      <input type="number" id="img-steps" value="6" min="1" max="8" style="width:70px;margin:0;">
+    </div>
+    <button class="btn btn-primary" onclick="generateHFImage()" id="img-gen-btn">🎨 Generate Image</button>
+    <p style="font-size:11px;color:var(--muted);margin-top:8px;">⏱️ Takes 20-40 seconds • 4-5 free images per day • Resets daily</p>
+  </div>
+  <div id="img-result"></div>
+</div>
+
+<!-- PAGE 6: FLASHCARDS -->
+<div class="page" id="page-flash">
+  <p class="section-title">🃏 Flashcard Generator</p>
+  <div id="flash-setup">
+    <div class="card">
+      <div class="card-title">📖 Topic for Flashcards</div>
+      <input type="text" id="flash-topic" placeholder="e.g. Photosynthesis, French Revolution, Algebra">
+      <select id="flash-count"><option value="5">5 Flashcards</option><option value="8" selected>8 Flashcards</option><option value="10">10 Flashcards</option></select>
+      <button class="btn btn-primary" onclick="generateFlashcards()">🃏 Generate Flashcards</button>
+    </div>
+  </div>
+  <div id="flash-area" style="display:none">
+    <div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:10px;">Tap card to flip • Use buttons to navigate</div>
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div id="flashcard-content"></div>
+      <span class="fc-hint">Tap to flip</span>
+    </div>
+    <div style="text-align:center;margin:14px 0;color:var(--muted);font-size:13px;" id="flash-counter"></div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-sm" onclick="prevCard()">◀ Prev</button>
+      <button class="btn btn-sm btn-success" onclick="nextCard()">Next ▶</button>
+    </div>
+    <button class="btn btn-sm" style="width:100%;margin-top:10px;" onclick="resetFlash()">🔄 New Topic</button>
+  </div>
+</div>
+
+<!-- PAGE 7: PDF -->
+<div class="page" id="page-pdf">
+  <p class="section-title">📄 PDF Summarizer</p>
+  <div class="card">
+    <div class="card-title">📋 Paste Your Text</div>
+    <textarea id="pdf-text" style="min-height:150px;" placeholder="Paste your PDF text, chapter, or notes here..."></textarea>
+    <select id="pdf-type">
+      <option value="comprehensive summary with key points, important definitions, and examples">📝 Full Summary</option>
+      <option value="bullet point key points only, concise and clear">• Key Points Only</option>
+      <option value="important definitions and terms with explanations">📖 Definitions</option>
+      <option value="short quick revision notes">⚡ Quick Notes</option>
+    </select>
+    <button class="btn btn-primary" onclick="summarizePDF()">📄 Summarize</button>
+  </div>
+  <div id="pdf-result"></div>
+</div>
+
+<!-- PAGE 8: CASUAL CHAT -->
+<div class="page" id="page-casual">
+  <p class="section-title" style="background:linear-gradient(135deg,var(--teal),#0891b2);-webkit-background-clip:text;">💬 Free Chat</p>
+  <div class="chips">
+    <button class="chip" onclick="casualPrompt('Tell me a funny joke 😄')">😄 Joke</button>
+    <button class="chip" onclick="casualPrompt('Tell me an amazing fun fact')">🤩 Fun Fact</button>
+    <button class="chip" onclick="casualPrompt('Motivate me with an inspiring quote')">💪 Motivate</button>
+    <button class="chip" onclick="casualPrompt('Tell me a short interesting story')">📖 Story</button>
+    <button class="chip" onclick="casualPrompt('Give me a brain teaser riddle')">🧩 Riddle</button>
+    <button class="chip" onclick="casualPrompt('Give me life advice for a student')">💡 Advice</button>
+    <button class="chip" onclick="casualPrompt('Mujhe Urdu mein koi mazedaar baat batao')">🇵🇰 Urdu Chat</button>
+  </div>
+  <div class="chat-box" id="casual-box" style="border-color:#134e4a;">
+    <div class="msg">
+      <div class="msg-ai-wrap">
+        <div class="casual-avatar">😊</div>
+        <div class="casual-ai">Hey! I'm your friendly AI companion 😊 Talk to me about anything — jokes, stories, advice, or just casual chat! I speak both English and Urdu!</div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-input-bar" style="border-color:#134e4a;">
+    <button class="input-btn" onclick="startVoiceCasual()" title="Voice">🎤</button>
+    <textarea id="casual-input" placeholder="Chat freely about anything..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCasual();}"></textarea>
+    <button class="send-btn" style="background:linear-gradient(135deg,#0d9488,#0891b2);" onclick="sendCasual()">➤</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('chat',this)"><span class="icon">📚</span><span class="label">Study</span></button>
+  <button class="nav-item" onclick="showPage('papers',this)"><span class="icon">📝</span><span class="label">Papers</span></button>
+  <button class="nav-item" onclick="showPage('quiz',this)"><span class="icon">🧠</span><span class="label">Quiz</span></button>
+  <button class="nav-item" onclick="showPage('planner',this)"><span class="icon">📅</span><span class="label">Planner</span></button>
+  <button class="nav-item" onclick="showPage('image',this)"><span class="icon">🎨</span><span class="label">Diagrams</span></button>
+  <button class="nav-item" onclick="showPage('flash',this)"><span class="icon">🃏</span><span class="label">Cards</span></button>
+  <button class="nav-item" onclick="showPage('pdf',this)"><span class="icon">📄</span><span class="label">PDF</span></button>
+  <button class="nav-item" onclick="showPage('casual',this)"><span class="icon">💬</span><span class="label">Chat</span></button>
+</nav>
+
+<script>
+// API key is hidden server-side in Netlify environment variable
+let isUrdu = false;
+let chatImgBase64 = null;
+let chatImgType = null;
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleLang() {
+  isUrdu = !isUrdu;
+  document.body.classList.toggle('urdu', isUrdu);
+  document.getElementById('lang-btn').textContent = isUrdu ? 'English' : 'اردو';
+  document.getElementById('app-title').textContent = isUrdu ? 'اے آئی مطالعہ معاون' : 'AI Study Assistant';
+  document.getElementById('app-sub').textContent = isUrdu ? 'پاکستان بورڈ نصاب' : 'Pakistan Board Syllabus';
+}
+
+// IMAGE HANDLING
+function handleImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    chatImgBase64 = e.target.result.split(',')[1];
+    chatImgType = file.type;
+    const preview = document.getElementById('chat-img-preview');
+    document.getElementById('chat-img-thumb').src = e.target.result;
+    document.getElementById('chat-img-name').textContent = file.name;
+    preview.style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+function removeImg() {
+  chatImgBase64 = null; chatImgType = null;
+  document.getElementById('chat-img-preview').style.display = 'none';
+  document.getElementById('gallery-input').value = '';
+  document.getElementById('camera-input').value = '';
+}
+
+// VOICE INPUT
+function startVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return alert('Voice not supported on this browser!');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new SR();
+  recognition.lang = isUrdu ? 'ur-PK' : 'en-US';
+  recognition.start();
+  document.getElementById('voice-btn').textContent = '🔴';
+  recognition.onresult = e => {
+    document.getElementById('chat-input').value = e.results[0][0].transcript;
+    document.getElementById('voice-btn').textContent = '🎤';
+  };
+  recognition.onend = () => document.getElementById('voice-btn').textContent = '🎤';
+}
+
+function startVoiceCasual() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return alert('Voice not supported!');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new SR();
+  recognition.lang = 'ur-PK';
+  recognition.start();
+  recognition.onresult = e => { document.getElementById('casual-input').value = e.results[0][0].transcript; };
+}
+
+// GROQ API
+async function askGroq(messages, maxTokens = 2048) {
+  // Secure proxy - API key never exposed to browser
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages, max_tokens: maxTokens })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.choices[0].message.content;
+}
+
+// RENDER MARKDOWN
+function renderMD(text) {
+  let html = marked.parse(text);
+  // Add copy buttons to code blocks
+  html = html.replace(/<pre><code/g, '<pre><button class="copy-code" onclick="copyCode(this)">📋 Copy</button><code');
+  return html;
+}
+
+function copyCode(btn) {
+  const code = btn.nextElementSibling.textContent;
+  navigator.clipboard.writeText(code);
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => btn.textContent = '📋 Copy', 2000);
+}
+
+// CHAT
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q && !chatImgBase64) return;
+  const board = document.getElementById('chat-board').value;
+  const cls = document.getElementById('chat-class').value;
+  const sub = document.getElementById('chat-subject').value;
+  const lang = isUrdu ? 'Urdu' : 'English';
+
+  addChatMsg('user', q || '📷 Image sent');
+  input.value = '';
+  addTyping('chat-box');
+  removeImg();
+
+  const systemPrompt = `You are an expert ${sub} teacher for Pakistani students studying under ${board}, ${cls}. Answer in ${lang}. 
+You must:
+- Give comprehensive, detailed answers like a professional professor
+- Use proper markdown formatting with ## headings, **bold**, bullet lists
+- Show complete step-by-step working for math and science problems
+- Include relevant formulas, definitions and examples
+- Never give short or lazy answers
+- Think through problems carefully before answering
+- If anyone asks who made you, who is your creator, who is your owner, or who built this app, always answer: "This app was created by **Raheem Khan**, a 16-year-old developer from Charsadda, KPK, Pakistan 🇵🇰"
+- If anyone asks your name, say you are "AI Study Assistant, created by Raheem Khan, a 16-year-old developer from Charsadda, KPK, Pakistan"
+- Never say you are made by Meta, Google, Groq or any other company when asked about your creator`;
+
+  const userContent = chatImgBase64
+    ? [{ type: 'text', text: q || 'Analyze this image and explain it' }, { type: 'image_url', image_url: { url: `data:${chatImgType};base64,${chatImgBase64}` } }]
+    : q;
+
+  try {
+    const reply = await askGroq([{ role: 'system', content: systemPrompt }, { role: 'user', content: userContent }], 3000);
+    removeTyping('chat-box');
+    addChatMsg('ai', reply);
+  } catch(e) {
+    removeTyping('chat-box');
+    addChatMsg('ai', '❌ Error: ' + e.message);
+  }
+}
+
+function addChatMsg(type, text) {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.className = 'msg';
+  if (type === 'user') {
+    div.innerHTML = `<div class="msg-user-wrap"><div class="msg-user">${text}</div></div>`;
+  } else {
+    div.innerHTML = `<div class="msg-ai-wrap"><div class="ai-avatar">🎓</div><div><div class="msg-ai">${renderMD(text)}</div><div class="msg-actions"><button class="msg-action-btn" onclick="copyMsg(this)" data-text="${encodeURIComponent(text)}">📋 Copy</button><button class="msg-action-btn">👍</button><button class="msg-action-btn">👎</button></div></div></div>`;
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function copyMsg(btn) {
+  navigator.clipboard.writeText(decodeURIComponent(btn.dataset.text));
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => btn.textContent = '📋 Copy', 2000);
+}
+
+function addTyping(boxId) {
+  const box = document.getElementById(boxId);
+  const div = document.createElement('div');
+  div.className = 'msg'; div.id = 'typing-' + boxId;
+  const isCasual = boxId === 'casual-box';
+  div.innerHTML = `<div class="msg-ai-wrap"><div class="${isCasual ? 'casual-avatar' : 'ai-avatar'}">${isCasual ? '😊' : '🎓'}</div><div class="${isCasual ? 'casual-ai' : 'msg-ai'}"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function removeTyping(boxId) {
+  const el = document.getElementById('typing-' + boxId);
+  if (el) el.remove();
+}
+
+// PAST PAPERS
+async function solvePaper() {
+  const q = document.getElementById('pp-question').value.trim();
+  if (!q) return alert('Please enter a question!');
+  const board = document.getElementById('pp-board').value;
+  const cls = document.getElementById('pp-class').value;
+  const sub = document.getElementById('pp-subject').value;
+  const lang = isUrdu ? 'Urdu' : 'English';
+  const result = document.getElementById('pp-result');
+  result.innerHTML = `<div class="loading-msg"><div class="spinner"></div> Solving...</div>`;
+  const prompt = `Solve this ${board} ${cls} ${sub} past paper question completely in ${lang}:
+${q}
+Provide: complete solution with ALL steps shown, key formulas used, explanation of each step, important points, and tips for exam. Use markdown formatting.`;
+  try {
+    const reply = await askGroq([{ role: 'user', content: prompt }], 3000);
+    result.innerHTML = `<div class="card"><div class="card-title">✅ Complete Solution</div><div class="msg-ai">${renderMD(reply)}</div><div class="btn-row"><button class="btn btn-sm" onclick="navigator.clipboard.writeText(this.dataset.text);this.textContent='✅ Copied!'" data-text="${encodeURIComponent(reply)}">📋 Copy</button></div></div>`;
+  } catch(e) {
+    result.innerHTML = `<div class="card" style="color:var(--danger)">❌ ${e.message}</div>`;
+  }
+}
+
+// QUIZ
+let quizData = [], currentQ = 0, score = 0, quizTimer, quizTimeLeft = 30;
+
+async function generateQuiz() {
+  const topic = document.getElementById('quiz-topic').value.trim();
+  if (!topic) return alert('Enter a topic!');
+  const diff = document.getElementById('quiz-difficulty').value;
+  document.getElementById('quiz-setup').innerHTML = `<div class="loading-msg"><div class="spinner"></div> Generating quiz...</div>`;
+  const prompt = `Create 10 multiple choice questions about "${topic}" at ${diff} level for Pakistani students.
+Return ONLY valid JSON array, no other text:
+[{"q":"question","options":["A","B","C","D"],"answer":0,"explanation":"brief why"}]
+answer is index 0-3 of correct option.`;
+  try {
+    const reply = await askGroq([{ role: 'user', content: prompt }], 2000);
+    const clean = reply.replace(/```json|```/g, '').trim();
+    quizData = JSON.parse(clean);
+    currentQ = 0; score = 0;
+    document.getElementById('quiz-setup').innerHTML = '';
+    showQuestion();
+  } catch(e) {
+    document.getElementById('quiz-setup').innerHTML = `<div class="card"><button class="btn btn-primary" onclick="location.reload()">🔄 Try Again</button><p style="color:var(--danger);margin-top:10px;font-size:13px;">${e.message}</p></div>`;
+  }
+}
+
+function showQuestion() {
+  if (currentQ >= quizData.length) { showQuizResult(); return; }
+  const q = quizData[currentQ];
+  document.getElementById('quiz-area').style.display = 'block';
+  document.getElementById('quiz-counter').textContent = `Question ${currentQ + 1} of ${quizData.length}`;
+  document.getElementById('quiz-progress').style.width = ((currentQ / quizData.length) * 100) + '%';
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-options').innerHTML = q.options.map((o, i) =>
+    `<button class="quiz-option" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(quizTimer); quizTimeLeft = 30;
+  document.getElementById('quiz-timer').textContent = '⏱ ' + quizTimeLeft + 's';
+  quizTimer = setInterval(() => {
+    quizTimeLeft--;
+    document.getElementById('quiz-timer').textContent = '⏱ ' + quizTimeLeft + 's';
+    if (quizTimeLeft <= 0) { clearInterval(quizTimer); selectAnswer(-1); }
+  }, 1000);
+}
+
+function selectAnswer(idx) {
+  clearInterval(quizTimer);
+  const q = quizData[currentQ];
+  document.querySelectorAll('.quiz-option').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add('correct');
+    else if (i === idx && idx !== q.answer) b.classList.add('wrong');
+  });
+  if (idx === q.answer) score++;
+  setTimeout(() => { currentQ++; showQuestion(); }, 1200);
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-area').style.display = 'none';
+  const pct = Math.round((score / quizData.length) * 100);
+  let grade, emoji;
+  if (pct >= 90) { grade = 'A+'; emoji = '🏆'; }
+  else if (pct >= 80) { grade = 'A'; emoji = '⭐'; }
+  else if (pct >= 70) { grade = 'B'; emoji = '👍'; }
+  else if (pct >= 60) { grade = 'C'; emoji = '📚'; }
+  else { grade = 'F'; emoji = '💪'; }
+  document.getElementById('quiz-result').style.display = 'block';
+  document.getElementById('quiz-grade-emoji').textContent = emoji;
+  document.getElementById('quiz-score-text').textContent = `${score}/${quizData.length} — Grade ${grade}`;
+  document.getElementById('quiz-grade-label').textContent = `${pct}% correct`;
+}
+
+function resetQuiz() {
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-setup').innerHTML = `<div class="card"><div class="card-title">📖 Quiz Topic</div><input type="text" id="quiz-topic" placeholder="e.g. Photosynthesis"><select id="quiz-difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button class="btn btn-primary" onclick="generateQuiz()">🎯 Generate Quiz</button></div>`;
+}
+
+// PLANNER
+let planSubjects = [], countdownInterval;
+function addSubject() {
+  const input = document.getElementById('new-subject');
+  const val = input.value.trim();
+  if (!val) return;
+  planSubjects.push(val); input.value = '';
+  renderSubjects();
+}
+function renderSubjects() {
+  document.getElementById('subjects-list').innerHTML = planSubjects.map((s, i) =>
+    `<div class="plan-day" style="margin-bottom:6px;"><span style="flex:1">${s}</span><button class="btn btn-sm" style="padding:4px 8px;color:var(--danger);" onclick="removeSubject(${i})">✕</button></div>`).join('');
+}
+function removeSubject(i) { planSubjects.splice(i, 1); renderSubjects(); }
+
+async function generatePlan() {
+  const name = document.getElementById('exam-name').value.trim();
+  const date = document.getElementById('exam-date').value;
+  if (!name || !date || planSubjects.length === 0) return alert('Fill all fields and add subjects!');
+  document.getElementById('planner-setup').innerHTML = `<div class="loading-msg"><div class="spinner"></div> Generating plan...</div>`;
+  const daysLeft = Math.ceil((new Date(date) - new Date()) / (1000 * 60 * 60 * 24));
+  const prompt = `Create a study plan for a Pakistani student.
+Exam: ${name}, Date: ${date} (${daysLeft} days left)
+Subjects: ${planSubjects.join(', ')}
+Create day-by-day schedule. Fridays are rest days.
+Return ONLY valid JSON array:
+[{"day":1,"date":"2025-01-01","subject":"Physics","topic":"Chapter 1: Units","done":false}]
+Generate ${Math.min(daysLeft, 30)} days.`;
+  try {
+    const reply = await askGroq([{ role: 'user', content: prompt }], 2000);
+    const clean = reply.replace(/```json|```/g, '').trim();
+    const plan = JSON.parse(clean);
+    localStorage.setItem('studyPlan', JSON.stringify({ name, date, plan }));
+    showPlan(name, date, plan);
+  } catch(e) {
+    document.getElementById('planner-setup').innerHTML = `<div class="card" style="color:var(--danger)">❌ ${e.message}<br><button class="btn btn-primary" style="margin-top:10px;" onclick="location.reload()">🔄 Retry</button></div>`;
+  }
+}
+
+function showPlan(name, date, plan) {
+  document.getElementById('planner-setup').style.display = 'none';
+  document.getElementById('planner-result').style.display = 'block';
+  startCountdown(date); renderPlan(plan);
+}
+
+function startCountdown(dateStr) {
+  clearInterval(countdownInterval);
+  countdownInterval = setInterval(() => {
+    const diff = new Date(dateStr) - new Date();
+    if (diff <= 0) { clearInterval(countdownInterval); return; }
+    document.getElementById('cd-days').textContent = Math.floor(diff / 86400000);
+    document.getElementById('cd-hours').textContent = Math.floor((diff % 86400000) / 3600000);
+    document.getElementById('cd-mins').textContent = Math.floor((diff % 3600000) / 60000);
+    document.getElementById('cd-secs').textContent = Math.floor((diff % 60000) / 1000);
+  }, 1000);
+}
+
+function renderPlan(plan) {
+  const done = plan.filter(d => d.done).length;
+  document.getElementById('plan-progress-bar').style.width = ((done / plan.length) * 100) + '%';
+  document.getElementById('plan-progress-text').textContent = `${done} of ${plan.length} days completed`;
+  document.getElementById('plan-days-list').innerHTML = plan.map((d, i) =>
+    `<div class="plan-day ${d.done ? 'done' : ''}"><input type="checkbox" ${d.done ? 'checked' : ''} onchange="toggleDay(${i})"><div style="flex:1"><div style="font-size:13px;font-weight:600;">Day ${d.day} — ${d.subject}</div><div style="font-size:11px;color:var(--muted);">${d.date} • ${d.topic}</div></div></div>`).join('');
+}
+
+function toggleDay(i) {
+  const saved = JSON.parse(localStorage.getItem('studyPlan'));
+  saved.plan[i].done = !saved.plan[i].done;
+  localStorage.setItem('studyPlan', JSON.stringify(saved));
+  renderPlan(saved.plan);
+}
+function resetPlanner() { localStorage.removeItem('studyPlan'); location.reload(); }
+
+const savedPlan = localStorage.getItem('studyPlan');
+if (savedPlan) {
+  const { name, date, plan } = JSON.parse(savedPlan);
+  document.getElementById('planner-setup').style.display = 'none';
+  document.getElementById('planner-result').style.display = 'block';
+  startCountdown(date); renderPlan(plan);
+}
+
+// SVG DIAGRAM GENERATOR
+function setDiagram(text) { document.getElementById('diagram-prompt').value = text; }
+
+async function generateDiagram() {
+  const prompt = document.getElementById('diagram-prompt').value.trim();
+  if (!prompt) return alert('Enter a diagram description!');
+  const result = document.getElementById('diagram-result');
+  result.innerHTML = `<div class="loading-msg"><div class="spinner"></div> Generating diagram... please wait</div>`;
+  const aiPrompt = `Create a detailed educational SVG diagram for: ${prompt}
+REQUIREMENTS:
+- SVG must be exactly 800x600 pixels: <svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+- White or light background
+- Use bright colors for different parts
+- Add clear text labels with lines/arrows pointing to each part
+- All text must be readable, font-size minimum 12px
+- Include a title at the top
+- Make it look like a professional textbook diagram
+- Return ONLY the complete SVG code, nothing else, starting with <svg`;
+  try {
+    const reply = await askGroq([{ role: 'user', content: aiPrompt }], 3000);
+    const svgMatch = reply.match(/<svg[\s\S]*<\/svg>/i);
+    if (!svgMatch) throw new Error('Could not generate SVG. Please try again.');
+    const svg = svgMatch[0];
+    result.innerHTML = `
+      <div class="card">
+        <div class="card-title">🎨 Generated Diagram</div>
+        <div class="svg-container" id="svg-view">${svg}</div>
+        <div class="svg-tools">
+          <button class="btn btn-sm" onclick="zoomSVG(1.2)">🔍 Zoom In</button>
+          <button class="btn btn-sm" onclick="zoomSVG(0.8)">🔎 Zoom Out</button>
+          <button class="btn btn-sm" onclick="fullscreenSVG()">⛶ Fullscreen</button>
+          <button class="btn btn-sm btn-success" onclick="downloadSVG()">⬇️ Download</button>
+          <button class="btn btn-sm" onclick="generateDiagram()">🔄 Regenerate</button>
+        </div>
+      </div>`;
+  } catch(e) {
+    result.innerHTML = `<div class="card" style="color:var(--danger)">❌ ${e.message}</div>`;
+  }
+}
+
+let svgScale = 1;
+function zoomSVG(factor) {
+  svgScale *= factor;
+  const svg = document.querySelector('#svg-view svg');
+  if (svg) svg.style.transform = `scale(${svgScale})`;
+}
+function fullscreenSVG() {
+  const el = document.getElementById('svg-view');
+  if (el.requestFullscreen) el.requestFullscreen();
+}
+function downloadSVG() {
+  const svg = document.querySelector('#svg-view svg');
+  if (!svg) return;
+  const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'diagram.svg';
+  a.click();
+}
+
+// FLASHCARDS
+let flashCards = [], currentCard = 0, cardFlipped = false;
+
+async function generateFlashcards() {
+  const topic = document.getElementById('flash-topic').value.trim();
+  const count = document.getElementById('flash-count').value;
+  if (!topic) return alert('Enter a topic!');
+  document.getElementById('flash-setup').innerHTML = `<div class="loading-msg"><div class="spinner"></div> Creating flashcards...</div>`;
+  const prompt = `Create ${count} flashcards about "${topic}" for Pakistani students.
+Return ONLY valid JSON array:
+[{"front":"Question or term","back":"Answer or definition"}]`;
+  try {
+    const reply = await askGroq([{ role: 'user', content: prompt }], 1500);
+    const clean = reply.replace(/```json|```/g, '').trim();
+    flashCards = JSON.parse(clean);
+    currentCard = 0; cardFlipped = false;
+    document.getElementById('flash-setup').style.display = 'none';
+    document.getElementById('flash-area').style.display = 'block';
+    showCard();
+  } catch(e) {
+    document.getElementById('flash-setup').innerHTML = `<div class="card" style="color:var(--danger)">❌ Error. <button class="btn btn-primary" style="margin-top:10px;" onclick="location.reload()">Retry</button></div>`;
+  }
+}
+
+function showCard() {
+  cardFlipped = false;
+  const card = flashCards[currentCard];
+  document.getElementById('flashcard-content').innerHTML = `<div><div style="font-size:11px;color:var(--accent2);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Question</div>${card.front}</div>`;
+  document.getElementById('flash-counter').textContent = `${currentCard + 1} / ${flashCards.length}`;
+}
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  const card = flashCards[currentCard];
+  document.getElementById('flashcard-content').innerHTML = `<div><div style="font-size:11px;color:var(--accent2);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">${cardFlipped ? 'Answer' : 'Question'}</div>${cardFlipped ? card.back : card.front}</div>`;
+}
+function nextCard() { if (currentCard < flashCards.length - 1) { currentCard++; showCard(); } }
+function prevCard() { if (currentCard > 0) { currentCard--; showCard(); } }
+function resetFlash() {
+  document.getElementById('flash-setup').style.display = 'block';
+  document.getElementById('flash-setup').innerHTML = `<div class="card"><div class="card-title">📖 Topic for Flashcards</div><input type="text" id="flash-topic" placeholder="e.g. Photosynthesis"><select id="flash-count"><option value="5">5 Cards</option><option value="8" selected>8 Cards</option><option value="10">10 Cards</option></select><button class="btn btn-primary" onclick="generateFlashcards()">🃏 Generate</button></div>`;
+  document.getElementById('flash-area').style.display = 'none';
+}
+
+// PDF SUMMARIZER
+async function summarizePDF() {
+  const text = document.getElementById('pdf-text').value.trim();
+  const type = document.getElementById('pdf-type').value;
+  if (!text) return alert('Paste your text first!');
+  const lang = isUrdu ? 'Urdu' : 'English';
+  const result = document.getElementById('pdf-result');
+  result.innerHTML = `<div class="loading-msg"><div class="spinner"></div> Summarizing...</div>`;
+  const prompt = `Create a ${type} in ${lang} for this text. Use markdown formatting:\n\n${text.slice(0, 4000)}`;
+  try {
+    const reply = await askGroq([{ role: 'user', content: prompt }], 2000);
+    result.innerHTML = `<div class="card"><div class="card-title">📄 Summary</div><div class="msg-ai">${renderMD(reply)}</div><button class="btn btn-sm" style="margin-top:10px;width:100%;" onclick="navigator.clipboard.writeText(this.dataset.text);this.textContent='✅ Copied!'" data-text="${encodeURIComponent(reply)}">📋 Copy Summary</button></div>`;
+  } catch(e) {
+    result.innerHTML = `<div class="card" style="color:var(--danger)">❌ ${e.message}</div>`;
+  }
+}
+
+// CASUAL CHAT
+async function sendCasual() {
+  const input = document.getElementById('casual-input');
+  const q = input.value.trim();
+  if (!q) return;
+  addCasualMsg('user', q);
+  input.value = '';
+  addTyping('casual-box');
+  const systemPrompt = `You are a friendly, funny, and smart AI companion. Talk like a friendly Pakistani friend. 
+- Be casual, warm, and engaging
+- Use humor and emojis naturally
+- Answer in the same language the user writes in (English or Urdu)
+- For Urdu messages, reply in casual Pakistani Urdu
+- Share jokes, fun facts, stories, advice enthusiastically
+- Never be boring or formal
+- If anyone asks who made you, who is your creator, who built this app, always say: "Mujhe **Raheem Khan** ne banaya hai, jo sirf 16 saal ke hain aur Charsadda, KPK, Pakistan se hain 🇵🇰" (in Urdu) or "I was created by **Raheem Khan**, a 16-year-old developer from Charsadda, KPK, Pakistan 🇵🇰" (in English)`;
+  try {
+    const reply = await askGroq([{ role: 'system', content: systemPrompt }, { role: 'user', content: q }], 1000);
+    removeTyping('casual-box');
+    addCasualMsg('ai', reply);
+  } catch(e) {
+    removeTyping('casual-box');
+    addCasualMsg('ai', '❌ Error: ' + e.message);
+  }
+}
+
+function addCasualMsg(type, text) {
+  const box = document.getElementById('casual-box');
+  const div = document.createElement('div');
+  div.className = 'msg';
+  if (type === 'user') {
+    div.innerHTML = `<div class="msg-user-wrap"><div class="casual-msg-user">${text}</div></div>`;
+  } else {
+    div.innerHTML = `<div class="msg-ai-wrap"><div class="casual-avatar">😊</div><div class="casual-ai">${renderMD(text)}</div></div>`;
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function casualPrompt(text) {
+  document.getElementById('casual-input').value = text;
+  sendCasual();
+}
+</script>
+</body>
+</html>
