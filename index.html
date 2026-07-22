@@ -149,110 +149,9 @@ textarea{resize:vertical;min-height:90px;}
   <p class="section-title">📚 Syllabus Chatbot</p>
   <div class="card">
     <div class="card-title">⚙️ Select Your Class</div>
-    <select id="chat-board">
-      <optgroup label="🇵🇰 Pakistan Boards">
-        <option>KPK Board</option>
-        <option>Punjab Board</option>
-        <option>Sindh Board</option>
-        <option>Federal Board</option>
-        <option>Balochistan Board</option>
-        <option>AJK Board</option>
-      </optgroup>
-      <optgroup label="🎓 University Level Pakistan">
-        <option>University of Peshawar</option>
-        <option>University of Punjab</option>
-        <option>Karachi University</option>
-        <option>COMSATS University</option>
-        <option>NUST University</option>
-        <option>Quaid-i-Azam University</option>
-        <option>General University Level</option>
-      </optgroup>
-      <optgroup label="🌍 International Boards">
-        <option>Cambridge IGCSE / O Level</option>
-        <option>Cambridge A Level</option>
-        <option>IB (International Baccalaureate)</option>
-        <option>Edexcel</option>
-        <option>AQA (UK)</option>
-        <option>OCR (UK)</option>
-        <option>CBSE (India)</option>
-        <option>ICSE (India)</option>
-        <option>Common Core (USA)</option>
-        <option>SAT / ACT (USA)</option>
-        <option>Australian Curriculum</option>
-        <option>Canadian Curriculum</option>
-      </optgroup>
-      <optgroup label="🎓 International University">
-        <option>General University Level</option>
-        <option>Undergraduate Level</option>
-        <option>Masters Level</option>
-        <option>PhD Level</option>
-      </optgroup>
-    </select>
-    <select id="chat-class">
-      <optgroup label="📚 School Level">
-        <option>Class 1-5 (Primary)</option>
-        <option>Class 6-8 (Middle)</option>
-        <option>Class 9</option>
-        <option>Class 10 (Matric)</option>
-        <option>FSc Part 1 / Class 11</option>
-        <option>FSc Part 2 / Class 12</option>
-        <option>O Level</option>
-        <option>A Level</option>
-      </optgroup>
-      <optgroup label="🎓 University Level">
-        <option>1st Year University</option>
-        <option>2nd Year University</option>
-        <option>3rd Year University</option>
-        <option>4th Year University</option>
-        <option>Masters / MS</option>
-        <option>PhD</option>
-      </optgroup>
-    </select>
-    <select id="chat-subject">
-      <optgroup label="📚 School Subjects">
-        <option>Physics</option>
-        <option>Chemistry</option>
-        <option>Biology</option>
-        <option>Mathematics</option>
-        <option>English</option>
-        <option>Urdu</option>
-        <option>Islamiat</option>
-        <option>Pakistan Studies</option>
-        <option>Computer Science</option>
-        <option>General Science</option>
-      </optgroup>
-      <optgroup label="🎓 University Subjects">
-        <option>Calculus</option>
-        <option>Linear Algebra</option>
-        <option>Statistics</option>
-        <option>Organic Chemistry</option>
-        <option>Quantum Physics</option>
-        <option>Microbiology</option>
-        <option>Economics</option>
-        <option>Accounting</option>
-        <option>Business Studies</option>
-        <option>Psychology</option>
-        <option>Sociology</option>
-        <option>Political Science</option>
-        <option>Data Structures</option>
-        <option>Algorithms</option>
-        <option>Artificial Intelligence</option>
-        <option>Database Systems</option>
-        <option>Software Engineering</option>
-        <option>Networking</option>
-        <option>Engineering Mathematics</option>
-        <option>Thermodynamics</option>
-        <option>Electronics</option>
-      </optgroup>
-      <optgroup label="🌍 International">
-        <option>History</option>
-        <option>Geography</option>
-        <option>Literature</option>
-        <option>French</option>
-        <option>Arabic</option>
-        <option>Art & Design</option>
-      </optgroup>
-    </select>
+    <select id="chat-board"><option>KPK Board</option><option>Punjab Board</option><option>Sindh Board</option><option>Federal Board</option></select>
+    <select id="chat-class"><option>Class 9</option><option>Class 10</option><option>FSc Part 1</option><option>FSc Part 2</option></select>
+    <select id="chat-subject"><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Mathematics</option><option>English</option><option>Urdu</option><option>Islamiat</option><option>Pakistan Studies</option></select>
   </div>
   <div class="chat-box" id="chat-box">
     <div class="msg">
@@ -283,81 +182,9 @@ textarea{resize:vertical;min-height:90px;}
   <p class="section-title">📝 Past Papers Solver</p>
   <div class="card">
     <div class="card-title">⚙️ Select Board & Subject</div>
-    <select id="pp-board">
-      <optgroup label="🇵🇰 Pakistan Boards">
-        <option>KPK Board</option>
-        <option>Punjab Board</option>
-        <option>Sindh Board</option>
-        <option>Federal Board</option>
-        <option>Balochistan Board</option>
-        <option>AJK Board</option>
-      </optgroup>
-      <optgroup label="🎓 University Level Pakistan">
-        <option>General University Level</option>
-        <option>NUST University</option>
-        <option>COMSATS University</option>
-        <option>University of Punjab</option>
-      </optgroup>
-      <optgroup label="🌍 International Boards">
-        <option>Cambridge IGCSE / O Level</option>
-        <option>Cambridge A Level</option>
-        <option>IB (International Baccalaureate)</option>
-        <option>Edexcel</option>
-        <option>AQA (UK)</option>
-        <option>CBSE (India)</option>
-        <option>Common Core (USA)</option>
-        <option>SAT / ACT (USA)</option>
-      </optgroup>
-    </select>
-    <select id="pp-class">
-      <optgroup label="📚 School Level">
-        <option>Class 9</option>
-        <option>Class 10 (Matric)</option>
-        <option>FSc Part 1 / Class 11</option>
-        <option>FSc Part 2 / Class 12</option>
-        <option>O Level</option>
-        <option>A Level</option>
-      </optgroup>
-      <optgroup label="🎓 University Level">
-        <option>1st Year University</option>
-        <option>2nd Year University</option>
-        <option>3rd Year University</option>
-        <option>4th Year University</option>
-        <option>Masters / MS</option>
-        <option>PhD</option>
-      </optgroup>
-    </select>
-    <select id="pp-subject">
-      <optgroup label="📚 School Subjects">
-        <option>Physics</option>
-        <option>Chemistry</option>
-        <option>Biology</option>
-        <option>Mathematics</option>
-        <option>English</option>
-        <option>Urdu</option>
-        <option>Islamiat</option>
-        <option>Pakistan Studies</option>
-        <option>Computer Science</option>
-        <option>General Science</option>
-      </optgroup>
-      <optgroup label="🎓 University Subjects">
-        <option>Calculus</option>
-        <option>Linear Algebra</option>
-        <option>Statistics</option>
-        <option>Organic Chemistry</option>
-        <option>Quantum Physics</option>
-        <option>Economics</option>
-        <option>Accounting</option>
-        <option>Psychology</option>
-        <option>Data Structures</option>
-        <option>Algorithms</option>
-        <option>Artificial Intelligence</option>
-        <option>Software Engineering</option>
-        <option>Engineering Mathematics</option>
-        <option>Thermodynamics</option>
-        <option>Electronics</option>
-      </optgroup>
-    </select>
+    <select id="pp-board"><option>KPK Board</option><option>Punjab Board</option><option>Sindh Board</option><option>Federal Board</option></select>
+    <select id="pp-class"><option>Class 9</option><option>Class 10</option><option>FSc Part 1</option><option>FSc Part 2</option></select>
+    <select id="pp-subject"><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Mathematics</option><option>English</option><option>Urdu</option><option>Islamiat</option><option>Pakistan Studies</option></select>
   </div>
   <div class="card">
     <div class="card-title">❓ Enter Question</div>
@@ -433,51 +260,34 @@ textarea{resize:vertical;min-height:90px;}
   </div>
 </div>
 
-<!-- PAGE 5: IMAGE GENERATOR -->
+<!-- PAGE 5: SVG DIAGRAMS -->
 <div class="page" id="page-image">
-  <p class="section-title">🎨 AI Image Generator</p>
-  <div class="card" style="background:rgba(124,109,240,0.1);border-color:var(--accent);">
-    <div class="card-title">🔑 Hugging Face API Key</div>
-    <input type="text" id="hf-token" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxx" style="margin-bottom:6px;">
-    <p style="font-size:11px;color:var(--muted);">Get free key at huggingface.co → Settings → Access Tokens</p>
-  </div>
+  <p class="section-title">🎨 Diagram Generator</p>
   <div class="card">
-    <div class="card-title">⚡ Quick Topics</div>
+    <div class="card-title">⚡ Quick Diagrams</div>
     <div class="chips">
-      <button class="chip" onclick="setImgPrompt('detailed educational diagram of human body systems with all organs clearly labeled, medical illustration style, white background, high quality')">🫀 Human Body</button>
-      <button class="chip" onclick="setImgPrompt('detailed plant cell diagram with all parts labeled including nucleus chloroplast mitochondria cell wall, educational textbook illustration, white background')">🌱 Plant Cell</button>
-      <button class="chip" onclick="setImgPrompt('animal cell diagram with all organelles labeled including nucleus mitochondria ribosomes golgi apparatus, colorful educational illustration')">🔬 Animal Cell</button>
-      <button class="chip" onclick="setImgPrompt('human heart cross section diagram showing four chambers left right ventricle atrium with blood flow arrows labeled, medical illustration')">❤️ Human Heart</button>
-      <button class="chip" onclick="setImgPrompt('solar system diagram showing all 8 planets in order from sun with labels Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune, space educational illustration')">🌍 Solar System</button>
-      <button class="chip" onclick="setImgPrompt('DNA double helix structure diagram with base pairs adenine thymine guanine cytosine labeled, molecular biology educational illustration')">🧬 DNA</button>
-      <button class="chip" onclick="setImgPrompt('water cycle diagram showing evaporation condensation precipitation collection with arrows and labels, educational geography illustration, blue color theme')">💧 Water Cycle</button>
-      <button class="chip" onclick="setImgPrompt('photosynthesis process diagram showing sunlight water CO2 glucose oxygen in a leaf cross section with labeled arrows, biology educational illustration')">☀️ Photosynthesis</button>
-      <button class="chip" onclick="setImgPrompt('human digestive system diagram showing mouth esophagus stomach small intestine large intestine with labels, medical educational illustration')">🫁 Digestive System</button>
-      <button class="chip" onclick="setImgPrompt('human eye cross section diagram with all parts labeled cornea iris lens retina optic nerve, medical illustration style')">👁️ Human Eye</button>
-      <button class="chip" onclick="setImgPrompt('volcano cross section diagram showing magma chamber lava flow crater ash cloud layers of earth, geology educational illustration')">🌋 Volcano</button>
-      <button class="chip" onclick="setImgPrompt('human brain diagram showing cerebrum cerebellum brain stem frontal lobe parietal lobe temporal lobe with labels, medical illustration')">🧠 Brain</button>
-      <button class="chip" onclick="setImgPrompt('electric circuit diagram showing battery resistor bulb switch connected with wires, physics educational diagram, clear labels')">⚡ Circuit</button>
-      <button class="chip" onclick="setImgPrompt('periodic table of elements showing all 118 elements with symbols atomic numbers groups periods, chemistry educational poster')">⚗️ Periodic Table</button>
+      <button class="chip" onclick="setDiagram('Human body systems with all organs labeled')">🫀 Human Body</button>
+      <button class="chip" onclick="setDiagram('Plant cell structure with all parts labeled')">🌱 Plant Cell</button>
+      <button class="chip" onclick="setDiagram('Animal cell structure with all parts labeled')">🔬 Animal Cell</button>
+      <button class="chip" onclick="setDiagram('Human heart showing four chambers and blood flow')">❤️ Human Heart</button>
+      <button class="chip" onclick="setDiagram('Solar system with all planets in order')">🌍 Solar System</button>
+      <button class="chip" onclick="setDiagram('DNA double helix structure with base pairs labeled')">🧬 DNA Structure</button>
+      <button class="chip" onclick="setDiagram('Water cycle showing evaporation condensation precipitation')">💧 Water Cycle</button>
+      <button class="chip" onclick="setDiagram('Food chain in an ecosystem')">🌿 Food Chain</button>
+      <button class="chip" onclick="setDiagram('Photosynthesis process in a leaf with inputs and outputs')">☀️ Photosynthesis</button>
+      <button class="chip" onclick="setDiagram('Electric circuit with battery resistor bulb switch')">⚡ Electric Circuit</button>
+      <button class="chip" onclick="setDiagram('Human digestive system from mouth to intestines')">🫁 Digestive System</button>
+      <button class="chip" onclick="setDiagram('Human eye cross section with all parts labeled')">👁️ Human Eye</button>
+      <button class="chip" onclick="setDiagram('Volcano cross section showing magma chambers layers')">🌋 Volcano</button>
+      <button class="chip" onclick="setDiagram('Human brain with all major regions labeled')">🧠 Brain Structure</button>
     </div>
   </div>
   <div class="card">
-    <div class="card-title">🖊️ Describe Your Image</div>
-    <textarea id="img-prompt" placeholder="Describe what you want to generate e.g. A detailed labeled diagram of human heart showing all four chambers with blood flow direction and valve names, medical illustration style, white background, high quality..."></textarea>
-    <select id="img-style" style="margin-bottom:10px;">
-      <option value="educational diagram, labeled, white background, textbook illustration style, high quality, detailed">📊 Educational Diagram</option>
-      <option value="realistic photograph style, high quality, detailed, professional">📸 Realistic</option>
-      <option value="hand drawn sketch style, pencil drawing, educational, labeled">✏️ Hand Drawn</option>
-      <option value="3D render style, colorful, detailed, educational">🎨 3D Style</option>
-      <option value="minimalist flat design, clean, colorful, labeled, educational">🎯 Minimalist</option>
-    </select>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
-      <label style="font-size:13px;color:var(--muted);white-space:nowrap;">Quality (1-8):</label>
-      <input type="number" id="img-steps" value="6" min="1" max="8" style="width:70px;margin:0;">
-    </div>
-    <button class="btn btn-primary" onclick="generateHFImage()" id="img-gen-btn">🎨 Generate Image</button>
-    <p style="font-size:11px;color:var(--muted);margin-top:8px;">⏱️ Takes 20-40 seconds • 4-5 free images per day • Resets daily</p>
+    <div class="card-title">🖊️ Custom Diagram</div>
+    <textarea id="diagram-prompt" placeholder="Describe your diagram e.g. Draw a labeled diagram of human heart showing all four chambers with blood flow direction..."></textarea>
+    <button class="btn btn-primary" onclick="generateDiagram()">🎨 Generate Diagram</button>
   </div>
-  <div id="img-result"></div>
+  <div id="diagram-result"></div>
 </div>
 
 <!-- PAGE 6: FLASHCARDS -->
@@ -563,7 +373,6 @@ textarea{resize:vertical;min-height:90px;}
 </nav>
 
 <script>
-// API key is hidden server-side in Netlify environment variable
 let isUrdu = false;
 let chatImgBase64 = null;
 let chatImgType = null;
@@ -629,17 +438,16 @@ function startVoiceCasual() {
   recognition.onresult = e => { document.getElementById('casual-input').value = e.results[0][0].transcript; };
 }
 
-// GROQ API
+// GROQ API (proxied through Netlify Function so the key stays hidden)
 async function askGroq(messages, maxTokens = 2048) {
-  // Secure proxy - API key never exposed to browser
-  const res = await fetch('/api/chat', {
+  const res = await fetch('/.netlify/functions/groq', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages, max_tokens: maxTokens })
+    body: JSON.stringify({ messages, maxTokens })
   });
   const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
-  return data.choices[0].message.content;
+  if (data.error) throw new Error(data.error);
+  return data.content;
 }
 
 // RENDER MARKDOWN
@@ -679,10 +487,7 @@ You must:
 - Show complete step-by-step working for math and science problems
 - Include relevant formulas, definitions and examples
 - Never give short or lazy answers
-- Think through problems carefully before answering
-- If anyone asks who made you, who is your creator, who is your owner, or who built this app, always answer: "This app was created by **Raheem Khan**, a 16-year-old developer from Charsadda, KPK, Pakistan 🇵🇰"
-- If anyone asks your name, say you are "AI Study Assistant, created by Raheem Khan, a 16-year-old developer from Charsadda, KPK, Pakistan"
-- Never say you are made by Meta, Google, Groq or any other company when asked about your creator`;
+- Think through problems carefully before answering`;
 
   const userContent = chatImgBase64
     ? [{ type: 'text', text: q || 'Analyze this image and explain it' }, { type: 'image_url', image_url: { url: `data:${chatImgType};base64,${chatImgBase64}` } }]
@@ -1045,8 +850,7 @@ async function sendCasual() {
 - Answer in the same language the user writes in (English or Urdu)
 - For Urdu messages, reply in casual Pakistani Urdu
 - Share jokes, fun facts, stories, advice enthusiastically
-- Never be boring or formal
-- If anyone asks who made you, who is your creator, who built this app, always say: "Mujhe **Raheem Khan** ne banaya hai, jo sirf 16 saal ke hain aur Charsadda, KPK, Pakistan se hain 🇵🇰" (in Urdu) or "I was created by **Raheem Khan**, a 16-year-old developer from Charsadda, KPK, Pakistan 🇵🇰" (in English)`;
+- Never be boring or formal`;
   try {
     const reply = await askGroq([{ role: 'system', content: systemPrompt }, { role: 'user', content: q }], 1000);
     removeTyping('casual-box');
